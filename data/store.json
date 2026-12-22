@@ -1,0 +1,82 @@
+{
+  "complaints": [
+    {
+      "id": "55464cca-9487-4157-8e9d-9094c0d86ef1",
+      "title": "WATER SUPPLY",
+      "category": "Water",
+      "location": "C BLOCK",
+      "description": "WATER LEAKAGE ISSUE",
+      "residentName": "ALI HAIDER",
+      "status": "Pending",
+      "upvotes": 0,
+      "votedBy": [],
+      "createdAt": "2026-12-22T05:50:12.000Z"
+    },
+    {
+      "id": "sample-water-1",
+      "title": "Low water pressure in Block A",
+      "category": "Water",
+      "location": "Block A, floors 3–5",
+      "description": "Water pressure has been very low since this morning. It is affecting several apartments.",
+      "residentName": "Ayesha Khan",
+      "status": "In Progress",
+      "upvotes": 12,
+      "votedBy": [],
+      "createdAt": "2026-12-20T08:30:00.000Z"
+    },
+    {
+      "id": "sample-electricity-1",
+      "title": "Streetlight out near Gate 2",
+      "category": "Electricity",
+      "location": "Path between Block C and Gate 2",
+      "description": "The streetlight has been out for two nights, leaving this walkway very dark.",
+      "residentName": "Omar Siddiqui",
+      "status": "Pending",
+      "upvotes": 9,
+      "votedBy": [],
+      "createdAt": "2026-12-19T17:15:00.000Z"
+    },
+    {
+      "id": "sample-sanitation-1",
+      "title": "Overflowing bin by the community hall",
+      "category": "Sanitation",
+      "location": "Community hall entrance",
+      "description": "The outdoor bin is full and needs collection before the weekend event.",
+      "residentName": "Sara Ahmed",
+      "status": "Pending",
+      "upvotes": 6,
+      "votedBy": [],
+      "createdAt": "2026-12-18T10:00:00.000Z"
+    },
+    {
+      "id": "sample-roads-1",
+      "title": "Loose paving stones on the main path",
+      "category": "Roads",
+      "location": "Main path, opposite Block B",
+      "description": "Several paving stones are loose and could cause someone to trip.",
+      "residentName": "Bilal Raza",
+      "status": "Resolved",
+      "upvotes": 4,
+      "votedBy": [],
+      "createdAt": "2026-12-16T13:45:00.000Z"
+    }
+  ],
+  "notices": [
+    {
+      "id": "sample-notice-1",
+      "title": "Water supply maintenance",
+      "body": "Water supply will be interrupted briefly while the maintenance team checks the main pump.",
+      "date": "2026-12-23",
+      "urgent": true,
+      "createdAt": "2026-12-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-notice-2",
+      "title": "Community clean-up morning",
+      "body": "Residents are welcome to join the clean-up at the community hall. Gloves and bags will be provided.",
+      "date": "2026-12-28",
+      "urgent": false,
+      "createdAt": "2026-12-20T12:00:00.000Z"
+    }
+  ]
+}

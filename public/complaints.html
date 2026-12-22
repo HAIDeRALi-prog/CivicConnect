@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Search, filter, and support community complaints.">
+  <title>Complaints | CivicConnect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body data-page="complaints">
+  <header class="site-header">
+    <a class="brand" href="/">Civic<span>Connect</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/">Home</a><a href="/submit.html">Submit complaint</a>
+      <a aria-current="page" href="/complaints.html">Complaints</a><a href="/notices.html">Notice board</a><a href="/admin.html">Admin</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="page-intro"><p class="eyebrow">Transparent issue tracking</p><h1>Community complaints</h1><p>Find an issue, see its status, and upvote it to help the community prioritize.</p></div>
+    <section class="filter-panel" aria-label="Filter complaints">
+      <div class="field search-field"><label for="complaint-search">Search</label><input id="complaint-search" type="search" placeholder="Search title, location or details"></div>
+      <div class="field"><label for="filter-category">Category</label><select id="filter-category"><option value="">All categories</option><option>Water</option><option>Electricity</option><option>Sanitation</option><option>Roads</option><option>Security</option><option>Other</option></select></div>
+      <div class="field"><label for="filter-status">Status</label><select id="filter-status"><option value="">All statuses</option><option>Pending</option><option>In Progress</option><option>Resolved</option></select></div>
+      <div class="field"><label for="sort-complaints">Sort by</label><select id="sort-complaints"><option value="votes">Most upvoted</option><option value="newest">Newest first</option></select></div>
+    </section>
+    <p id="complaint-count" class="result-count" aria-live="polite"></p>
+    <div id="complaint-list" class="card-grid"></div>
+    <p id="complaints-error" class="form-message" role="status"></p>
+  </main>
+  <footer class="site-footer"><p>CivicConnect · Web Engineering Project · Haider Ali (004384)</p></footer>
+</body>
+</html>

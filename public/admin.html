@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Administer community complaints and notices.">
+  <title>Admin | CivicConnect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body data-page="admin">
+  <header class="site-header">
+    <a class="brand" href="/">Civic<span>Connect</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/">Home</a><a href="/submit.html">Submit complaint</a>
+      <a href="/complaints.html">Complaints</a><a href="/notices.html">Notice board</a><a aria-current="page" href="/admin.html">Admin</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="page-intro"><p class="eyebrow">Society management</p><h1>Admin</h1><p>Update complaint statuses and manage resident notices.</p></div>
+    <section id="admin-login-section" class="form-card narrow-card">
+      <h2>Admin sign in</h2>
+      <form id="admin-login-form">
+        <div class="field"><label for="admin-username">Admin username</label><input id="admin-username" autocomplete="username" required></div>
+        <div class="field"><label for="admin-password">Admin password</label><input id="admin-password" type="password" autocomplete="current-password" required></div>
+        <button class="button button-primary" type="submit">Sign in</button>
+      </form>
+      <p id="admin-login-message" class="form-message" role="status" aria-live="polite"></p>
+    </section>
+    <section id="admin-panel" hidden>
+      <div class="admin-toolbar"><h2>Manage community</h2><button id="admin-logout" class="button button-secondary" type="button">Sign out</button></div>
+      <section class="admin-section">
+        <h3>Add a notice</h3>
+        <form id="notice-form" class="form-card">
+          <div class="field"><label for="notice-title">Title</label><input id="notice-title" name="title" maxlength="100" required></div>
+          <div class="field"><label for="notice-body">Notice text</label><textarea id="notice-body" name="body" rows="4" maxlength="1000" required></textarea></div>
+          <div class="field"><label for="notice-date">Notice date</label><input id="notice-date" name="date" type="date" required></div>
+          <label class="checkbox-field"><input name="urgent" type="checkbox"> Mark as urgent</label>
+          <button class="button button-primary" type="submit">Publish notice</button>
+          <p id="notice-form-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="admin-section">
+        <h3>Complaint statuses</h3>
+        <div id="admin-complaints" class="card-grid"></div>
+      </section>
+      <section class="admin-section">
+        <h3>Manage notices</h3>
+        <div id="admin-notices" class="card-grid"></div>
+      </section>
+      <p id="admin-panel-message" class="form-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="site-footer"><p>CivicConnect · Web Engineering Project · Haider Ali (004384)</p></footer>
+</body>
+</html>

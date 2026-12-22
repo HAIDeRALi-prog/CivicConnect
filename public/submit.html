@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Submit a complaint for your residential community.">
+  <title>Submit a complaint | CivicConnect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body data-page="submit">
+  <header class="site-header">
+    <a class="brand" href="/">Civic<span>Connect</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/">Home</a><a aria-current="page" href="/submit.html">Submit complaint</a>
+      <a href="/complaints.html">Complaints</a><a href="/notices.html">Notice board</a><a href="/admin.html">Admin</a>
+    </nav>
+  </header>
+  <main class="container narrow">
+    <div class="page-intro"><p class="eyebrow">Make your voice heard</p><h1>Submit a complaint</h1><p>Share enough detail to help the society team understand and resolve the issue.</p></div>
+    <form id="complaint-form" class="form-card">
+      <div class="field">
+        <label for="complaint-title">Title</label>
+        <input id="complaint-title" name="title" maxlength="100" required>
+      </div>
+      <div class="field">
+        <label for="complaint-category">Category</label>
+        <select id="complaint-category" name="category" required>
+          <option value="">Select a category</option>
+          <option>Water</option><option>Electricity</option><option>Sanitation</option>
+          <option>Roads</option><option>Security</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="complaint-location">Location</label>
+        <input id="complaint-location" name="location" maxlength="100" placeholder="For example, Block A entrance" required>
+      </div>
+      <div class="field">
+        <label for="complaint-description">Description</label>
+        <textarea id="complaint-description" name="description" rows="5" maxlength="1000" required></textarea>
+        <span class="field-hint">Up to 1,000 characters.</span>
+      </div>
+      <div class="field">
+        <label for="resident-name">Your name</label>
+        <input id="resident-name" name="residentName" maxlength="80" autocomplete="name" required>
+      </div>
+      <button class="button button-primary" type="submit">Submit complaint</button>
+      <p id="submit-message" class="form-message" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <footer class="site-footer"><p>CivicConnect · Web Engineering Project · Haider Ali (004384)</p></footer>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#155eef">
+  <meta name="description" content="CivicConnect helps residents report community issues and stay informed.">
+  <title>CivicConnect | Home</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body data-page="home">
+  <header class="site-header">
+    <a class="brand" href="/">Civic<span>Connect</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a aria-current="page" href="/">Home</a>
+      <a href="/submit.html">Submit complaint</a>
+      <a href="/complaints.html">Complaints</a>
+      <a href="/notices.html">Notice board</a>
+      <a href="/admin.html">Admin</a>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">A better-connected community</p>
+      <h1>Small actions make a better place to live.</h1>
+      <p>Report neighborhood issues, support the concerns that matter, and keep up with important society announcements.</p>
+      <div class="hero-actions">
+        <a class="button button-light" href="/submit.html">Report an issue</a>
+        <a class="button button-outline" href="/notices.html">View notices</a>
+      </div>
+    </section>
+    <section class="section-block" aria-labelledby="urgent-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">Stay informed</p><h2 id="urgent-heading">Urgent notices</h2></div>
+        <a class="text-link" href="/notices.html">All notices <span aria-hidden="true">→</span></a>
+      </div>
+      <div id="home-urgent-notices" class="card-grid"></div>
+    </section>
+    <section class="section-block" aria-labelledby="top-complaints-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">Residents are speaking</p><h2 id="top-complaints-heading">Most supported complaints</h2></div>
+        <a class="text-link" href="/complaints.html">All complaints <span aria-hidden="true">→</span></a>
+      </div>
+      <div id="home-top-complaints" class="card-grid"></div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p>CivicConnect · Web Engineering Project · Software Engineering Department</p>
+    <p>Haider Ali · 004384</p>
+  </footer>
+</body>
+</html>
