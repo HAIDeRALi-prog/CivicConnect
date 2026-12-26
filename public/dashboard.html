@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Panel | CivicConnect</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/auth.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body data-page="dashboard">
+  <header class="site-header">
+    <a class="brand" href="/">Civic<span>Connect</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/">Home</a><a href="/submit.html">Submit complaint</a>
+      <a href="/complaints.html">Complaints</a><a href="/notices.html">Notice board</a>
+      <a id="nav-login" href="/login.html">Login</a>
+      <a id="nav-panel" aria-current="page" href="/dashboard.html" hidden>My Panel</a>
+      <a href="/admin.html">Admin</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="page-intro"><p class="eyebrow">Resident panel</p><h1>My complaints</h1><p>Track the approval and work status of your submissions.</p></div>
+    <div class="admin-toolbar"><p id="dashboard-approval" class="card-meta"></p><button id="dashboard-logout" class="button button-secondary" type="button">Log out</button></div>
+    <div id="dashboard-complaints" class="card-grid"></div>
+    <p id="dashboard-message" class="form-message" role="status"></p>
+  </main>
+  <footer class="site-footer"><p>CivicConnect · Web Engineering Project · Haider Ali (004384)</p></footer>
+</body>
+</html>

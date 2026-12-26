@@ -1,11 +1,44 @@
 const API = "/api";
 const ADMIN_USERNAME_KEY = "civicconnect-admin-username";
 const ADMIN_PASSWORD_KEY = "civicconnect-admin-password";
-const VOTER_ID_KEY = "civicconnect-voter-id";
+const USER_TOKEN_KEY = "civicconnect-token";
+
+function updateNav() {
+  const isAdmin = Boolean(sessionStorage.getItem(ADMIN_USERNAME_KEY));
+  const isUser = Boolean(sessionStorage.getItem(USER_TOKEN_KEY));
+  const login = document.getElementById("nav-login");
+  const panel = document.getElementById("nav-panel");
+  if (!login || !panel) return;
+  login.hidden = isAdmin || isUser;
+  panel.hidden = !(isAdmin || isUser);
+  panel.href = isAdmin ? "/admin.html" : "/dashboard.html";
+}
+
+function getUserToken() {
+  return sessionStorage.getItem(USER_TOKEN_KEY) || "";
+}
+
+async function waitForAuth() {
+  if (window.authReady) {
+    await window.authReady;
+    return;
+  }
+  await new Promise((resolve) => {
+    const check = () => {
+      if (window.authReady) resolve();
+      else setTimeout(check, 10);
+    };
+    check();
+  });
+  await window.authReady;
+}
 
 async function apiRequest(path, options = {}) {
+  await waitForAuth();
   const headers = { ...(options.headers || {}) };
   if (options.body) headers["Content-Type"] = "application/json";
+  const token = getUserToken();
+  if (token && !headers.Authorization) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(`${API}${path}`, { ...options, headers });
   if (response.status === 204) return null;
 
@@ -58,23 +91,20 @@ function makeComplaintCard(complaint, options = {}) {
   const footer = element("div", "card-footer");
   footer.append(element("span", "vote-count", `${complaint.upvotes} ${complaint.upvotes === 1 ? "upvote" : "upvotes"}`));
   if (options.allowVote) {
-    const voted = getVotedIds().includes(complaint.id);
-    const button = element("button", "button button-secondary button-small", voted ? "Upvoted" : "Upvote");
+    const button = element("button", "button button-secondary button-small",
+      getUserToken() ? "Upvote" : "Log in to upvote");
     button.type = "button";
-    button.disabled = voted;
-    button.setAttribute("aria-label", `${voted ? "Already upvoted" : "Upvote"}: ${complaint.title}`);
+    button.disabled = !getUserToken();
+    button.setAttribute("aria-label", `Upvote: ${complaint.title}`);
     button.addEventListener("click", async () => {
       button.disabled = true;
       try {
         const updated = await apiRequest(`/complaints/${encodeURIComponent(complaint.id)}/upvote`, {
-          method: "POST",
-          headers: { "x-voter-id": getVoterId() }
+          method: "POST"
         });
-        const votedIds = getVotedIds();
-        if (!votedIds.includes(complaint.id)) votedIds.push(complaint.id);
-        localStorage.setItem("civicconnect-upvoted", JSON.stringify(votedIds));
         complaint.upvotes = updated.upvotes;
-        footer.querySelector(".vote-count").textContent = `${updated.upvotes} ${updated.upvotes === 1 ? "upvote" : "upvotes"}`;
+        footer.querySelector(".vote-count").textContent =
+          `${updated.upvotes} ${updated.upvotes === 1 ? "upvote" : "upvotes"}`;
         button.textContent = "Upvoted";
         button.setAttribute("aria-label", `Already upvoted: ${complaint.title}`);
       } catch (error) {
@@ -90,29 +120,12 @@ function makeComplaintCard(complaint, options = {}) {
   return card;
 }
 
-function getVotedIds() {
-  try {
-    const ids = JSON.parse(localStorage.getItem("civicconnect-upvoted") || "[]");
-    return Array.isArray(ids) ? ids : [];
-  } catch {
-    return [];
-  }
-}
-
-function getVoterId() {
-  let voterId = localStorage.getItem(VOTER_ID_KEY);
-  if (!voterId) {
-    voterId = crypto.randomUUID();
-    localStorage.setItem(VOTER_ID_KEY, voterId);
-  }
-  return voterId;
-}
-
 function makeNoticeCard(notice, options = {}) {
   const card = element("article", "card");
   const topline = element("div", "card-topline");
   topline.append(
-    element("span", notice.urgent ? "badge badge-urgent" : "badge badge-category", notice.urgent ? "Urgent" : "Notice"),
+    element("span", notice.urgent ? "badge badge-urgent" : "badge badge-category",
+      notice.urgent ? "Urgent" : "Notice"),
     element("span", "card-meta", dateLabel(notice.date))
   );
   card.append(topline, element("h2", "", notice.title), element("p", "", notice.body));
@@ -138,10 +151,16 @@ async function loadHome() {
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       .slice(0, 3);
     const topComplaints = complaints.sort((a, b) => b.upvotes - a.upvotes).slice(0, 3);
-    (urgentNotices.length ? urgentNotices : []).forEach((notice) => noticesTarget.append(makeNoticeCard(notice)));
-    if (!urgentNotices.length) noticesTarget.append(emptyMessage("There are no urgent notices right now."));
-    topComplaints.forEach((complaint) => complaintsTarget.append(makeComplaintCard(complaint)));
-    if (!topComplaints.length) complaintsTarget.append(emptyMessage("No complaints have been submitted yet."));
+    if (urgentNotices.length) {
+      urgentNotices.forEach((notice) => noticesTarget.append(makeNoticeCard(notice)));
+    } else {
+      noticesTarget.append(emptyMessage("There are no urgent notices right now."));
+    }
+    if (topComplaints.length) {
+      topComplaints.forEach((complaint) => complaintsTarget.append(makeComplaintCard(complaint)));
+    } else {
+      complaintsTarget.append(emptyMessage("No complaints have been submitted yet."));
+    }
   } catch (error) {
     noticesTarget.append(emptyMessage(error.message));
     complaintsTarget.append(emptyMessage("Could not load complaints."));
@@ -168,7 +187,8 @@ async function loadComplaints() {
     list.replaceChildren();
     const query = search.value.trim().toLowerCase();
     const filtered = complaints.filter((complaint) => {
-      const searchable = `${complaint.title} ${complaint.location} ${complaint.description} ${complaint.residentName}`.toLowerCase();
+      const searchable =
+        `${complaint.title} ${complaint.location} ${complaint.description} ${complaint.residentName}`.toLowerCase();
       return (!query || searchable.includes(query))
         && (!category.value || complaint.category === category.value)
         && (!status.value || complaint.status === status.value);
@@ -186,9 +206,46 @@ async function loadComplaints() {
   render();
 }
 
+function getPosition() {
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => resolve({ lat: coords.latitude, lng: coords.longitude }),
+      reject,
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+}
+
+function initializeLocationButton() {
+  const button = document.getElementById("use-location");
+  const message = document.getElementById("location-message");
+  const latitude = document.getElementById("complaint-latitude");
+  const longitude = document.getElementById("complaint-longitude");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    showMessage(message, "Reading your location…");
+    try {
+      const position = await getPosition();
+      latitude.value = position.lat;
+      longitude.value = position.lng;
+      showMessage(message, "Location captured at this problem site.", "success");
+    } catch {
+      showMessage(message, "Location permission was denied or unavailable. You can still submit.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 async function submitComplaint() {
+  await waitForAuth();
+  if (!getUserToken()) {
+    window.location.replace("/login.html");
+    return;
+  }
   const form = document.getElementById("complaint-form");
   const message = document.getElementById("submit-message");
+  initializeLocationButton();
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
@@ -199,7 +256,7 @@ async function submitComplaint() {
     try {
       await apiRequest("/complaints", { method: "POST", body: JSON.stringify(values) });
       form.reset();
-      showMessage(message, "Complaint submitted. Thank you for helping your community.", "success");
+      showMessage(message, "Complaint submitted and waiting for admin approval.", "success");
     } catch (error) {
       showMessage(message, error.message, "error");
     } finally {
@@ -210,7 +267,9 @@ async function submitComplaint() {
 
 async function loadNotices() {
   const list = document.getElementById("notice-list");
+  const nearbyList = document.getElementById("nearby-list");
   const message = document.getElementById("notices-error");
+  const nearbyMessage = document.getElementById("nearby-message");
   try {
     const notices = await apiRequest("/notices");
     notices.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -218,6 +277,19 @@ async function loadNotices() {
     notices.forEach((notice) => list.append(makeNoticeCard(notice)));
   } catch (error) {
     showMessage(message, error.message, "error");
+  }
+
+  if (!getUserToken()) {
+    nearbyList.append(emptyMessage("Log in to see complaints near you."));
+    return;
+  }
+  try {
+    const position = await getPosition();
+    const nearby = await apiRequest(`/nearby?lat=${encodeURIComponent(position.lat)}&lng=${encodeURIComponent(position.lng)}`);
+    if (!nearby.length) nearbyList.append(emptyMessage("No unresolved complaints are within 1 km."));
+    nearby.forEach((complaint) => nearbyList.append(makeComplaintCard(complaint)));
+  } catch {
+    showMessage(nearbyMessage, "Location unavailable. Society notices are still shown.");
   }
 }
 
@@ -236,12 +308,81 @@ async function adminLogin(username, password) {
 }
 
 async function loadAdminData() {
-  const [complaints, notices] = await Promise.all([
-    apiRequest("/complaints"),
+  const [users, complaints, notices] = await Promise.all([
+    apiRequest("/admin/users", { headers: adminHeaders() }),
+    apiRequest("/admin/complaints", { headers: adminHeaders() }),
     apiRequest("/notices")
   ]);
+  renderPendingUsers(users);
+  renderPendingComplaints(complaints);
   renderAdminComplaints(complaints);
   renderAdminNotices(notices);
+}
+
+async function changeApproval(path, approval, button) {
+  button.disabled = true;
+  try {
+    await apiRequest(path, {
+      method: "PATCH",
+      headers: adminHeaders(),
+      body: JSON.stringify({ approval })
+    });
+    await loadAdminData();
+    showMessage(document.getElementById("admin-panel-message"), "Approval updated.", "success");
+  } catch (error) {
+    button.disabled = false;
+    showMessage(document.getElementById("admin-panel-message"), error.message, "error");
+  }
+}
+
+function renderPendingUsers(users) {
+  const target = document.getElementById("admin-pending-users");
+  target.replaceChildren();
+  const pending = users.filter((user) => user.approval === "pending");
+  if (!pending.length) target.append(emptyMessage("There are no pending user accounts."));
+  pending.forEach((user) => {
+    const card = element("article", "card");
+    card.append(element("h3", "", user.name), element("p", "card-meta", user.email));
+    const controls = element("div", "admin-complaint-controls");
+    ["approved", "rejected"].forEach((approval) => {
+      const button = element("button", "button button-small",
+        approval === "approved" ? "Approve" : "Reject");
+      button.classList.add(approval === "approved" ? "button-primary" : "button-secondary");
+      button.type = "button";
+      button.addEventListener("click", () =>
+        changeApproval(`/admin/users/${encodeURIComponent(user.id)}/approval`, approval, button));
+      controls.append(button);
+    });
+    card.append(controls);
+    target.append(card);
+  });
+}
+
+function renderPendingComplaints(complaints) {
+  const target = document.getElementById("admin-pending-complaints");
+  target.replaceChildren();
+  const pending = complaints.filter((complaint) => complaint.approval === "pending");
+  if (!pending.length) target.append(emptyMessage("There are no pending complaints."));
+  pending.forEach((complaint) => {
+    const card = element("article", "card");
+    card.append(
+      element("h3", "", complaint.title),
+      element("p", "card-meta", `${complaint.category} · ${complaint.location}`),
+      element("p", "", complaint.description)
+    );
+    const controls = element("div", "admin-complaint-controls");
+    ["approved", "rejected"].forEach((approval) => {
+      const button = element("button", "button button-small",
+        approval === "approved" ? "Approve" : "Reject");
+      button.classList.add(approval === "approved" ? "button-primary" : "button-secondary");
+      button.type = "button";
+      button.addEventListener("click", () =>
+        changeApproval(`/admin/complaints/${encodeURIComponent(complaint.id)}/approval`, approval, button));
+      controls.append(button);
+    });
+    card.append(controls);
+    target.append(card);
+  });
 }
 
 function renderAdminComplaints(complaints) {
@@ -250,8 +391,11 @@ function renderAdminComplaints(complaints) {
   if (!complaints.length) target.append(emptyMessage("There are no complaints yet."));
   complaints.forEach((complaint) => {
     const card = element("article", "card");
-    card.append(element("h3", "", complaint.title));
-    card.append(element("p", "card-meta", `${complaint.category} · ${complaint.location} · ${complaint.upvotes} upvotes`));
+    card.append(
+      element("h3", "", complaint.title),
+      element("p", "card-meta",
+        `${complaint.category} · ${complaint.location} · ${complaint.upvotes} upvotes · ${complaint.approval || "approved"}`)
+    );
     const controls = element("div", "admin-complaint-controls");
     const field = element("div", "field");
     const label = element("label", "", `Status for ${complaint.title}`);
@@ -323,6 +467,7 @@ async function initializeAdmin() {
   async function showPanel(username, password) {
     sessionStorage.setItem(ADMIN_USERNAME_KEY, username);
     sessionStorage.setItem(ADMIN_PASSWORD_KEY, password);
+    updateNav();
     await loadAdminData();
     loginSection.hidden = true;
     panel.hidden = false;
@@ -357,6 +502,7 @@ async function initializeAdmin() {
     sessionStorage.removeItem(ADMIN_PASSWORD_KEY);
     panel.hidden = true;
     loginSection.hidden = false;
+    updateNav();
   });
 
   const noticeForm = document.getElementById("notice-form");
@@ -385,9 +531,86 @@ async function initializeAdmin() {
   });
 }
 
+async function initializeRegister() {
+  const form = document.getElementById("register-form");
+  const message = document.getElementById("register-message");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form).entries());
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      await waitForAuth();
+      await window.civicAuth.register(values.name, values.email, values.password);
+      form.reset();
+      showMessage(message, "Registration received. Wait for admin approval before logging in.", "success");
+    } catch (error) {
+      showMessage(message, error.message, "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+async function initializeLogin() {
+  const form = document.getElementById("login-form");
+  const message = document.getElementById("login-message");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form).entries());
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      await waitForAuth();
+      await window.civicAuth.login(values.email, values.password);
+      window.location.replace("/dashboard.html");
+    } catch (error) {
+      showMessage(message, error.message, "error");
+      button.disabled = false;
+    }
+  });
+}
+
+async function initializeDashboard() {
+  await waitForAuth();
+  if (!getUserToken()) {
+    window.location.replace("/login.html");
+    return;
+  }
+  const list = document.getElementById("dashboard-complaints");
+  const message = document.getElementById("dashboard-message");
+  const approval = document.getElementById("dashboard-approval");
+  try {
+    const complaints = await apiRequest("/me/complaints");
+    approval.textContent = "Approved account";
+    if (!complaints.length) list.append(emptyMessage("You have not submitted any complaints yet."));
+    complaints.forEach((complaint) => {
+      const card = makeComplaintCard(complaint);
+      card.prepend(element("span", "badge badge-category", complaint.approval || "approved"));
+      list.append(card);
+    });
+  } catch (error) {
+    showMessage(message, error.message, "error");
+  }
+  document.getElementById("dashboard-logout").addEventListener("click", async () => {
+    try {
+      await waitForAuth();
+      await window.civicAuth.logout();
+    } finally {
+      sessionStorage.removeItem(USER_TOKEN_KEY);
+      updateNav();
+      window.location.replace("/login.html");
+    }
+  });
+}
+
 const page = document.body.dataset.page;
+updateNav();
 if (page === "home") loadHome();
 if (page === "submit") submitComplaint();
 if (page === "complaints") loadComplaints();
 if (page === "notices") loadNotices();
 if (page === "admin") initializeAdmin();
+if (page === "register") initializeRegister();
+if (page === "login") initializeLogin();
+if (page === "dashboard") initializeDashboard();

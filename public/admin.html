@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Administer community complaints and notices.">
   <title>Admin | CivicConnect</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/auth.js"></script>
   <script src="/js/app.js" defer></script>
 </head>
 <body data-page="admin">
@@ -13,7 +15,10 @@
     <a class="brand" href="/">Civic<span>Connect</span></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="/">Home</a><a href="/submit.html">Submit complaint</a>
-      <a href="/complaints.html">Complaints</a><a href="/notices.html">Notice board</a><a aria-current="page" href="/admin.html">Admin</a>
+      <a href="/complaints.html">Complaints</a><a href="/notices.html">Notice board</a>
+      <a id="nav-login" href="/login.html">Login</a>
+      <a id="nav-panel" href="/dashboard.html" hidden>My Panel</a>
+      <a aria-current="page" href="/admin.html">Admin</a>
     </nav>
   </header>
   <main class="container">
@@ -43,6 +48,14 @@
       <section class="admin-section">
         <h3>Complaint statuses</h3>
         <div id="admin-complaints" class="card-grid"></div>
+      </section>
+      <section class="admin-section">
+        <h3>Pending users</h3>
+        <div id="admin-pending-users" class="card-grid"></div>
+      </section>
+      <section class="admin-section">
+        <h3>Pending complaints</h3>
+        <div id="admin-pending-complaints" class="card-grid"></div>
       </section>
       <section class="admin-section">
         <h3>Manage notices</h3>

@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#155eef">
   <meta name="description" content="CivicConnect helps residents report community issues and stay informed.">
   <title>CivicConnect | Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/auth.js"></script>
   <script src="/js/app.js" defer></script>
 </head>
 <body data-page="home">
@@ -17,6 +19,8 @@
       <a href="/submit.html">Submit complaint</a>
       <a href="/complaints.html">Complaints</a>
       <a href="/notices.html">Notice board</a>
+      <a id="nav-login" href="/login.html">Login</a>
+      <a id="nav-panel" href="/dashboard.html" hidden>My Panel</a>
       <a href="/admin.html">Admin</a>
     </nav>
   </header>
@@ -30,6 +34,12 @@
         <a class="button button-outline" href="/notices.html">View notices</a>
       </div>
     </section>
+    <div class="marquee">
+      <div class="marquee-track">
+        <ul><li>💧 Water</li><li>⚡ Electricity</li><li>🧹 Sanitation</li><li>🛣️ Roads</li><li>🛡️ Security</li><li>📢 Notices</li></ul>
+        <ul aria-hidden="true"><li>💧 Water</li><li>⚡ Electricity</li><li>🧹 Sanitation</li><li>🛣️ Roads</li><li>🛡️ Security</li><li>📢 Notices</li></ul>
+      </div>
+    </div>
     <section class="section-block" aria-labelledby="urgent-heading">
       <div class="section-heading">
         <div><p class="eyebrow">Stay informed</p><h2 id="urgent-heading">Urgent notices</h2></div>
@@ -46,8 +56,7 @@
     </section>
   </main>
   <footer class="site-footer">
-    <p>CivicConnect · Web Engineering Project · Software Engineering Department</p>
-    <p>Haider Ali · 004384</p>
+    <p>CivicConnect by Haider Ali</p>
   </footer>
 </body>
 </html>

@@ -192,3 +192,196 @@ textarea { min-height: 7rem; resize: vertical; }
   .search-field { grid-column: auto; }
   .section-heading { align-items: start; }
 }
+
+:root {
+  --blue: #136f63;
+  --blue-dark: #0d4f47;
+  --green: #136f63;
+  --ink: #23403d;
+  --muted: #5b6f6b;
+  --line: #f0e2cc;
+  --background: #fff8ee;
+  --shadow: 0 10px 28px rgb(120 85 40 / 10%);
+}
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  background-image: radial-gradient(#f4dfbd 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.site-header { border-bottom: 4px solid #ffd166; }
+.brand::before { content: "🏡 "; }
+.brand span { color: #c2452d; }
+.site-nav a { border-radius: 99px; }
+.site-nav a:hover,
+.site-nav a[aria-current="page"] { color: #0d4f47; background: #dff3e9; }
+
+.hero {
+  border-radius: 2.5rem 2.5rem 2.5rem .5rem;
+  background: linear-gradient(135deg, #0d4f47, #136f63);
+  border-bottom: 8px solid #ffd166;
+}
+
+.button { border-radius: 99px; transition: transform .15s; }
+.button:hover:not(:disabled) { transform: translateY(-2px); }
+.button-primary { background: #c2452d; }
+.button-primary:hover:not(:disabled) { background: #a83823; }
+
+.card, .form-card, .filter-panel { border-radius: 1.4rem; }
+.card { border-top: 6px solid #9ed9c2; transition: transform .15s; }
+.card:nth-child(3n+2) { border-top-color: #ffd166; }
+.card:nth-child(3n) { border-top-color: #f4a391; }
+.card:hover { transform: translateY(-4px); }
+
+input, select, textarea { border-radius: .9rem; }
+.empty-state { border-radius: 1.4rem; background: #fffdf8; }
+.site-footer { border-top: 4px solid #9ed9c2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .card { transition: none; }
+  .button:hover:not(:disabled), .card:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes wave { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgb(194 69 45 / 25%); } }
+
+  .hero, .page-intro, .form-card, .filter-panel, .card {
+    animation: rise .55s ease-out backwards;
+  }
+  .card:nth-child(2) { animation-delay: .1s; }
+  .card:nth-child(3) { animation-delay: .2s; }
+  .card:nth-child(n+4) { animation-delay: .3s; }
+
+  .brand::before { display: inline-block; }
+  .brand:hover::before { animation: wave .6s ease-in-out; }
+
+  .badge-urgent { animation: pulse 1.2s ease-in-out 3; }
+  .button:active:not(:disabled) { transform: scale(.95); }
+}
+
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: rgb(255 255 255 / 78%);
+  backdrop-filter: blur(14px);
+}
+.hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(120deg, #073b35, #136f63, #1f8a70, #0d4f47);
+  background-size: 300% 300%;
+  box-shadow: 0 30px 60px rgb(13 79 71 / 28%);
+}
+.hero::after {
+  content: "🏘️ 🌳 💡"; position: absolute; right: 5%; top: 38%;
+  font-size: clamp(2rem, 5vw, 4.5rem); z-index: -1;
+}
+@media (max-width: 760px) { .hero::after { display: none; } }
+
+.button { position: relative; overflow: hidden; }
+.button::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(110deg, transparent 30%, rgb(255 209 102 / 45%), transparent 70%);
+  transition: transform .6s;
+}
+.button:hover::after { transform: translateX(120%); }
+.card:hover { box-shadow: 0 22px 44px rgb(19 111 99 / 18%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes drift { 50% { background-position: 100% 50%; } }
+  @keyframes float { 50% { transform: translateY(-18px); } }
+  .hero { animation: rise .7s ease-out backwards, drift 10s ease-in-out infinite; }
+  .hero::after { animation: float 4s ease-in-out infinite; }
+
+  @supports (animation-timeline: view()) {
+    .card, .section-heading {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .card:hover { animation: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button::after { display: none; }
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: .9rem;
+  margin: 0;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgb(255 248 238 / 72%), rgb(255 248 238 / 84%)),
+    var(--page-photo, none);
+  background-size: cover;
+  background-position: center;
+}
+
+body[data-page="home"] { --page-photo: url("../images/home.jpg"); }
+body[data-page="submit"] { --page-photo: url("../images/submit.jpg"); }
+body[data-page="complaints"] { --page-photo: url("../images/complaints.jpg"); }
+body[data-page="notices"] { --page-photo: url("../images/notices.jpg"); }
+body[data-page="login"], body[data-page="register"] { --page-photo: url("../images/login.jpg"); }
+body[data-page="admin"], body[data-page="dashboard"] { --page-photo: url("../images/panel.jpg"); }
+
+.marquee {
+  overflow: hidden;
+  margin-top: 2rem;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee-track { display: flex; width: max-content; }
+.marquee ul {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0 1rem 0 0;
+  list-style: none;
+}
+.marquee li {
+  padding: .6rem 1.4rem;
+  border-radius: 99px;
+  background: #fff;
+  border: 1px solid #f0e2cc;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.site-nav a { position: relative; }
+.site-nav a::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 3px;
+  background: #c2452d;
+  transform: scaleX(0);
+  transition: transform .3s;
+}
+.site-nav a:hover::after,
+.site-nav a:focus-visible::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes scroll-left { to { transform: translateX(-50%); } }
+  .marquee-track { animation: scroll-left 22s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+
+  .hero > * { animation: rise .7s ease-out backwards; }
+  .hero > :nth-child(2) { animation-delay: .15s; }
+  .hero > :nth-child(3) { animation-delay: .3s; }
+  .hero > :nth-child(4) { animation-delay: .45s; }
+}

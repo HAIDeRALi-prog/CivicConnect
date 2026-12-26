@@ -1,94 +1,63 @@
 # CivicConnect
 
-CivicConnect is a small, full-stack community complaint tracker and digital notice board. It was created as a Web Engineering project for the Software Engineering Department by **Haider Ali (004384)**.
+CivicConnect is a full-stack community complaint tracker and digital notice board.
 
-## Features
+## Firebase setup
 
-- Submit and browse complaints with category/status filters, search, and sorting.
-- Upvote a complaint once per browser profile. The API also prevents duplicate votes for the same browser ID.
-- View society notices, including urgent announcements.
-- Use the server-protected admin page to change complaint statuses and add or delete notices.
-- Store all complaint and notice data in a JSON file.
-
-## Project structure
-
-```text
-civicconnect/
-├── data/
-│   └── store.json
-├── public/
-│   ├── css/
-│   │   └── styles.css
-│   ├── js/
-│   │   └── app.js
-│   ├── admin.html
-│   ├── complaints.html
-│   ├── index.html
-│   ├── notices.html
-│   └── submit.html
-├── .env.example
-├── .gitignore
-├── package-lock.json
-├── package.json
-├── README.md
-└── server.js
-```
-
-## Run locally
-
-1. Install [Node.js](https://nodejs.org/) (version 18 or newer).
-2. Open a terminal in the project folder and install dependencies:
+1. Create a Firebase project and enable Email/Password authentication.
+2. Create a Firestore database in production mode.
+3. Download the service account key and save it in the project root as `serviceAccountKey.json`.
+4. Add a Web App in Firebase and copy its configuration.
+5. Copy `.env.example` to `.env`, then fill in the Firebase web configuration and admin credentials.
+6. Install dependencies and start the server:
 
    ```sh
    npm install
-   ```
-
-3. Copy `.env.example` to `.env`, then set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env`. Keep this file private; it is excluded from Git.
-
-   PowerShell:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-   macOS/Linux:
-
-   ```sh
-   cp .env.example .env
-   ```
-
-   Edit `.env` and replace the example values. Use a strong password for any publicly accessible deployment.
-
-4. Start the server:
-
-   ```sh
    npm start
    ```
 
-5. Open [http://localhost:3000](http://localhost:3000).
+Node.js 22 or newer is required. Never commit `.env` or `serviceAccountKey.json`.
 
-The server refuses to start unless both `ADMIN_USERNAME` and `ADMIN_PASSWORD` are set. The optional `DATA_FILE` environment variable can point to a different JSON file; if that file does not exist, the server initializes it with the included sample data. The default data location is `data/store.json`.
+The browser uses Firebase Authentication. Express verifies Firebase ID tokens and reads/writes Firestore through the Admin SDK. Direct browser access to Firestore is blocked by `firestore.rules`.
 
-## Deploy to Render
+## Data structure
 
-1. Push the project to a Git repository and create a **Web Service** in Render connected to it.
-2. Set the build command to `npm install` and the start command to `npm start`.
-3. Add environment variables named `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Use a strong, unique password; do not use demo credentials on a public deployment or put credentials in source control.
-4. For persistent JSON storage, attach a Render persistent disk (for example, mounted at `/var/data`) and set `DATA_FILE` to `/var/data/store.json`.
-5. Deploy, then open the Render service URL.
+- `users/{uid}`: `name`, `email`, `approval`, `createdAt`
+- `complaints/{id}`: `userId`, `residentName`, `title`, `category`, `location`, `description`, `latitude`, `longitude`, `status`, `approval`, `upvotes`, `votedBy`, `createdAt`
+- `notices/{id}`: `title`, `body`, `date`, `urgent`, `createdAt`
 
-**Important:** a JSON file written to a normal Render service filesystem is not guaranteed to survive restarts, redeploys, or instance replacement. Data may be lost when the service restarts. A persistent disk preserves the file across deploys/restarts, but is generally limited to a single service instance and can require a paid plan. This JSON-file approach is intended for a small project/demo, not concurrent multi-instance production use.
+Existing `store.json` data is not migrated automatically.
 
-## API overview
+## Sample test data
 
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| `GET` | `/api/complaints` | Public | List complaints |
-| `POST` | `/api/complaints` | Public | Submit a complaint |
-| `POST` | `/api/complaints/:id/upvote` | Public | Upvote once per browser ID |
-| `PATCH` | `/api/complaints/:id/status` | Admin | Update complaint status |
-| `GET` | `/api/notices` | Public | List notices |
-| `POST` | `/api/notices` | Admin | Add a notice |
-| `DELETE` | `/api/notices/:id` | Admin | Delete a notice |
+To add the 10 fictional complaints and 2 notices from the test plan:
 
-Admin API calls require the `x-admin-username` and `x-admin-password` request headers. The sign-in endpoint, `POST /api/admin/login`, checks both credentials without putting them in a URL. User-provided content is inserted into the page using text nodes rather than interpreted as HTML.
+```sh
+npm run seed-test-data
+```
+
+The documents use deterministic test IDs and are approved so they appear immediately. Remove them before using the site with real residents:
+
+```sh
+npm run remove-test-data
+```
+
+## Run
+
+Open `http://localhost:3000`. Register a user, approve the account in the admin panel, then log in and submit complaints.
+
+The admin credentials are configured in `.env` with `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
+
+## Testing
+
+See [TESTING.md](TESTING.md) for Firebase account, complaint, browser, mobile, and debugging checks.
+
+## Render deployment
+
+The repository includes `render.yaml`. In Render:
+
+1. Create a Blueprint from this GitHub repository.
+2. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
+3. Set the Firebase web configuration values.
+4. Add `serviceAccountKey.json` as a Render Secret File at `/etc/secrets/serviceAccountKey.json`.
+5. Deploy and verify `/api/health`.

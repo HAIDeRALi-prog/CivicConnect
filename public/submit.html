@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Submit a complaint for your residential community.">
   <title>Submit a complaint | CivicConnect</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/auth.js"></script>
   <script src="/js/app.js" defer></script>
 </head>
 <body data-page="submit">
@@ -13,7 +15,10 @@
     <a class="brand" href="/">Civic<span>Connect</span></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="/">Home</a><a aria-current="page" href="/submit.html">Submit complaint</a>
-      <a href="/complaints.html">Complaints</a><a href="/notices.html">Notice board</a><a href="/admin.html">Admin</a>
+      <a href="/complaints.html">Complaints</a><a href="/notices.html">Notice board</a>
+      <a id="nav-login" href="/login.html">Login</a>
+      <a id="nav-panel" href="/dashboard.html" hidden>My Panel</a>
+      <a href="/admin.html">Admin</a>
     </nav>
   </header>
   <main class="container narrow">
@@ -41,8 +46,10 @@
         <span class="field-hint">Up to 1,000 characters.</span>
       </div>
       <div class="field">
-        <label for="resident-name">Your name</label>
-        <input id="resident-name" name="residentName" maxlength="80" autocomplete="name" required>
+        <button id="use-location" class="button button-secondary" type="button">Use my location</button>
+        <input id="complaint-latitude" name="latitude" type="hidden">
+        <input id="complaint-longitude" name="longitude" type="hidden">
+        <span id="location-message" class="field-hint">Optional: capture your location while at the problem site.</span>
       </div>
       <button class="button button-primary" type="submit">Submit complaint</button>
       <p id="submit-message" class="form-message" role="status" aria-live="polite"></p>
